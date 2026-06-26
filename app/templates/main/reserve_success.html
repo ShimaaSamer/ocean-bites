@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Reservation Confirmed — Ocean Dine{% endblock %}
+
+{% block content %}
+<div class="success-page">
+  <div class="success-card">
+    <div class="success-icon">✅</div>
+    <h2 style="font-family:var(--font-head);font-size:2rem;margin-bottom:var(--sp-2)">
+      Reservation Confirmed!
+    </h2>
+    <p style="color:var(--text-secondary);margin-bottom:var(--sp-4)">
+      We can't wait to see you, <strong>{{ reservation.name }}</strong>!
+    </p>
+
+    <div style="background:var(--bg);border-radius:var(--r-lg);padding:var(--sp-4);text-align:left;margin-bottom:var(--sp-4)">
+      <div class="summary-row">
+        <span>📅 Date</span>
+        <strong>{{ reservation.date.strftime('%B %d, %Y') }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>🕐 Time</span>
+        <strong>{{ reservation.time.strftime('%I:%M %p') }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>👥 Guests</span>
+        <strong>{{ reservation.guests }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>📞 Phone</span>
+        <strong>{{ reservation.phone }}</strong>
+      </div>
+      <div class="summary-row" style="border:none">
+        <span>🔖 Ref #</span>
+        <strong>#RES{{ '%04d'|format(reservation.id) }}</strong>
+      </div>
+    </div>
+
+    {% if reservation.email %}
+    <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:var(--sp-4)">
+      A confirmation has been sent to <strong>{{ reservation.email }}</strong>
+    </p>
+    {% endif %}
+
+    <div style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center">
+      <a href="{{ url_for('main.menu') }}" class="btn btn-primary">Browse Menu</a>
+      <a href="{{ url_for('main.index') }}" class="btn btn-ocean">Back to Home</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Menu — Ocean Dine{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="breadcrumb">
+    <a href="{{ url_for('main.index') }}">Home</a> / <span>Menu</span>
+  </div>
+  <h1>Our Menu</h1>
+  <p>Fresh selections crafted daily from the ocean's finest</p>
+</div>
+
+<section class="section">
+  <div class="container">
+    <!-- Category Filter -->
+    <div class="cat-filter">
+      <button class="cat-btn {% if not active_cat %}active{% endif %}" onclick="filterCategory(null)">
+        🍽️ All Items
+      </button>
+      {% for cat in categories %}
+      <button class="cat-btn {% if active_cat == cat.id %}active{% endif %}"
+              onclick="filterCategory({{ cat.id }})">
+        {{ cat.icon }} {{ cat.name }}
+      </button>
+      {% endfor %}
+    </div>
+
+    <!-- Menu Grid -->
+    {% if items %}
+    <div class="menu-grid" id="menu-grid">
+      {% for item in items %}
+      <div class="dish-card fade-up">
+        <div class="dish-card-img">
+          <a href="{{ url_for('main.dish_detail', item_id=item.id) }}">
+            <img src="{{ item.image_url or 'https://images.unsplash.com/photo-1559410545-0bdcd187e0a6?w=400&q=75' }}"
+                 alt="{{ item.name }}" loading="lazy">
+          </a>
+          {% if item.is_featured %}
+          <div class="dish-card-badge">Chef's Pick</div>
+          {% endif %}
+        </div>
+        <div class="dish-card-body">
+          <div class="dish-card-cat">{{ item.category.icon }} {{ item.category.name }}</div>
+          <a href="{{ url_for('main.dish_detail', item_id=item.id) }}">
+            <div class="dish-card-name">{{ item.name }}</div>
+          </a>
+          <p class="dish-card-desc">{{ item.description }}</p>
+          <div class="dish-card-footer">
+            <span class="dish-price">${{ "%.2f"|format(item.price) }}</span>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span class="dish-prep">⏱ {{ item.prep_time }}min</span>
+              <button class="btn btn-primary btn-sm add-to-cart" data-id="{{ item.id }}">
+                🛒 Add
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🐟</div>
+      <h3>No items in this category</h3>
+      <p>Check back soon or explore other categories.</p>
+      <button class="btn btn-ocean" onclick="filterCategory(null)">View All</button>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

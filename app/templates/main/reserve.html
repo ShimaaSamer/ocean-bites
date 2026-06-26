@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Reserve a Table — Ocean Dine{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<section class="reserve-page">
+  <div class="container">
+    <div class="reserve-container">
+      <!-- Info -->
+      <div class="reserve-info fade-up">
+        <span class="section-label" style="color:#ff8a7a">Reservations</span>
+        <h1>Reserve Your<br>Perfect Table</h1>
+        <p>Join us for an unforgettable ocean dining experience. We accommodate groups from 1 to 50 guests.</p>
+
+        <div class="reserve-hours">
+          <div class="hour-row"><span class="day">Monday – Thursday</span><span>11:00 AM – 10:00 PM</span></div>
+          <div class="hour-row"><span class="day">Friday – Saturday</span><span>11:00 AM – 11:00 PM</span></div>
+          <div class="hour-row"><span class="day">Sunday</span><span>12:00 PM – 9:00 PM</span></div>
+        </div>
+
+        <div style="margin-top:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2)">
+          <div style="display:flex;align-items:center;gap:12px;color:rgba(255,255,255,0.75);font-size:0.9rem">
+            <span style="font-size:1.3rem">📞</span> (555) 123-4567
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;color:rgba(255,255,255,0.75);font-size:0.9rem">
+            <span style="font-size:1.3rem">📍</span> 42 Harbor View Drive, Pier District
+          </div>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="reserve-form-card fade-up">
+        <h3 style="font-family:var(--font-head);font-size:1.6rem;margin-bottom:var(--sp-1)">Book a Table</h3>
+        <p style="color:var(--text-secondary);font-size:0.88rem;margin-bottom:var(--sp-4)">
+          We'll confirm your reservation within 1 hour.
+        </p>
+
+        <form method="POST" action="{{ url_for('main.reserve') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Full Name *</label>
+              <input type="text" name="name" class="form-control" placeholder="John Smith" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone *</label>
+              <input type="tel" name="phone" class="form-control" placeholder="(555) 000-0000" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email (for confirmation)</label>
+            <input type="email" name="email" class="form-control" placeholder="you@example.com">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Guests *</label>
+              <select name="guests" class="form-control form-select" required>
+                {% for n in range(1, 13) %}
+                <option value="{{ n }}">{{ n }} {% if n == 1 %}Guest{% else %}Guests{% endif %}</option>
+                {% endfor %}
+                <option value="13">Large Group (13+)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date *</label>
+              <input type="date" name="date" class="form-control" min="{{ today }}" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Preferred Time *</label>
+            <select name="time" class="form-control form-select" required>
+              <option value="">Select time...</option>
+              {% set times = ['11:00','11:30','12:00','12:30','13:00','13:30','14:00','14:30','17:00','17:30','18:00','18:30','19:00','19:30','20:00','20:30','21:00','21:30'] %}
+              {% for t in times %}
+              <option value="{{ t }}">
+                {% set h = t.split(':')[0]|int %}
+                {% set m = t.split(':')[1] %}
+                {% if h < 12 %}{{ h }}:{{ m }} AM{% elif h == 12 %}12:{{ m }} PM{% else %}{{ h-12 }}:{{ m }} PM{% endif %}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Special Requests</label>
+            <textarea name="notes" class="form-control" rows="3"
+                      placeholder="Allergies, special occasions, seating preferences..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" style="font-size:1rem;padding:16px;">
+            📅 Confirm Reservation
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

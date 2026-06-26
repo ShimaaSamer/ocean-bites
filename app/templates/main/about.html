@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}About Us — Ocean Dine{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="breadcrumb">
+    <a href="{{ url_for('main.index') }}">Home</a> / <span>About</span>
+  </div>
+  <h1>Our Story</h1>
+  <p>A culinary journey born from a passion for the ocean</p>
+</div>
+
+<!-- Story Section -->
+<section class="section">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-img-wrap fade-up">
+        <div class="about-img-main">
+          <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=700&q=80"
+               alt="Restaurant interior" loading="lazy">
+        </div>
+        <div class="about-img-badge">
+          <span class="num">15</span>
+          <span class="lbl">Years of<br>Excellence</span>
+        </div>
+      </div>
+      <div class="about-content fade-up">
+        <span class="section-label">Est. 2010</span>
+        <h2 class="section-title">Born From a Love<br>of the Ocean</h2>
+        <p class="about-text">
+          Ocean Dine was founded in 2010 by Chef Marco Tides, a third-generation fisherman who grew up watching his grandmother turn the day's catch into extraordinary meals. His dream was to share that magic with the world.
+        </p>
+        <p class="about-text">
+          What started as a small 20-seat bistro on the pier has grown into a celebrated dining destination — but our philosophy has never changed: source the freshest ingredients, treat them with respect, and let the ocean's natural flavors shine.
+        </p>
+        <p class="about-text">
+          Every morning before dawn, our team meets the fishing boats at the dock. We handpick each catch, inspect every shellfish, and plan our daily specials around what the ocean gives us that day. This isn't just a restaurant — it's a living tribute to the sea.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Values -->
+<section class="section" style="background:var(--bg-card)">
+  <div class="container">
+    <div class="text-center fade-up">
+      <span class="section-label">Our Values</span>
+      <h2 class="section-title">What Drives Us</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-4)">
+      {% set values = [
+        ('🌊', 'Ocean-First Sourcing', 'We partner exclusively with sustainable local fishermen who practice responsible fishing to protect our ocean ecosystems.'),
+        ('🌿', 'Farm-to-Table', 'Our vegetables, herbs, and garnishes come fresh from organic farms within 50 miles of our kitchen.'),
+        ('👨‍🍳', 'Culinary Excellence', 'Our chefs hold Michelin-star experience and undergo continuous training to push the boundaries of seafood cuisine.'),
+        ('♻️', 'Zero Waste Kitchen', 'We compost, repurpose, and recycle. Fish bones become stock, scraps become fertilizer — nothing is wasted.'),
+        ('❤️', 'Community First', 'We hire locally, source locally, and give back 2% of profits to ocean conservation charities annually.'),
+        ('⭐', 'Consistent Quality', 'Whether it\'s your first or fiftieth visit, every plate meets the same exacting standards. No exceptions.'),
+      ] %}
+      {% for icon, title, desc in values %}
+      <div class="dish-card fade-up" style="padding:0">
+        <div class="dish-card-body" style="padding:var(--sp-4)">
+          <div style="font-size:2.5rem;margin-bottom:var(--sp-2)">{{ icon }}</div>
+          <h3 style="font-family:var(--font-head);font-size:1.15rem;margin-bottom:var(--sp-1)">{{ title }}</h3>
+          <p style="color:var(--text-secondary);font-size:0.88rem;line-height:1.7">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Chefs -->
+<section class="section">
+  <div class="container">
+    <div class="text-center fade-up">
+      <span class="section-label">Meet The Team</span>
+      <h2 class="section-title">The Chefs Behind<br>The Magic</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-4)">
+      {% set chefs = [
+        ('https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=400&q=80', 'Chef Marco Tides', 'Executive Chef & Founder', 'With 25 years of culinary mastery and a lifetime on the water, Marco brings unmatched passion to every plate.'),
+        ('https://images.unsplash.com/photo-1581299894007-aaa50297cf16?w=400&q=80', 'Chef Sofia Marín', 'Head Pastry Chef', 'Sofia\'s ocean-inspired desserts — sea salt caramels, coral reefs of spun sugar — are legendary among guests.'),
+        ('https://images.unsplash.com/photo-1607631568010-a87245c0daf8?w=400&q=80', 'Chef Daniel Reef', 'Sous Chef', 'Daniel\'s expertise in Peruvian ceviche and Japanese sashimi techniques adds global depth to our menu.'),
+      ] %}
+      {% for img, name, role, bio in chefs %}
+      <div class="dish-card fade-up">
+        <div class="dish-card-img" style="height:280px">
+          <img src="{{ img }}" alt="{{ name }}" loading="lazy">
+        </div>
+        <div class="dish-card-body">
+          <h3 style="font-family:var(--font-head);font-size:1.2rem">{{ name }}</h3>
+          <div style="color:var(--coral);font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:var(--sp-1)">{{ role }}</div>
+          <p style="color:var(--text-secondary);font-size:0.85rem">{{ bio }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section reserve-cta">
+  <div class="container">
+    <div class="reserve-cta-inner fade-up">
+      <div>
+        <h2>Come Experience It Yourself</h2>
+        <p>Reserve a table and taste why Ocean Dine has been a local legend for 15 years.</p>
+      </div>
+      <a href="{{ url_for('main.reserve') }}" class="btn btn-primary" style="white-space:nowrap;flex-shrink:0">
+        📅 Book a Table
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Reservations — Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+  <div>
+    <div class="admin-title">Reservations</div>
+    <div class="admin-sub">{{ reservations|length }} reservation(s)</div>
+  </div>
+  <!-- Status Filter -->
+  <div style="display:flex;gap:8px">
+    {% for s in ['all','pending','confirmed','cancelled'] %}
+    <a href="{{ url_for('admin.reservations', status=s) }}"
+       class="btn btn-sm {% if status == s %}btn-primary{% else %}btn-ocean{% endif %}"
+       style="{% if status != s %}background:rgba(14,77,100,0.1);color:var(--ocean);{% endif %}">
+      {{ s.title() }}
+    </a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="data-table">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Name</th><th>Phone</th><th>Date & Time</th>
+        <th>Guests</th><th>Notes</th><th>Status</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for res in reservations %}
+      <tr data-id="{{ res.id }}">
+        <td>#{{ '%04d'|format(res.id) }}</td>
+        <td><strong>{{ res.name }}</strong></td>
+        <td>{{ res.phone }}</td>
+        <td>{{ res.date.strftime('%b %d, %Y') }}<br>
+            <small style="color:var(--text-muted)">{{ res.time.strftime('%I:%M %p') }}</small>
+        </td>
+        <td>{{ res.guests }} pax</td>
+        <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          {{ res.notes or '—' }}
+        </td>
+        <td><span class="badge badge-{{ res.status }}">{{ res.status.title() }}</span></td>
+        <td>
+          <select onchange="updateStatus('reservations', {{ res.id }}, this.value)"
+                  style="padding:6px 10px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--bg);color:var(--text-primary);font-size:0.82rem;cursor:pointer">
+            <option value="">Change...</option>
+            <option value="confirmed">✅ Confirm</option>
+            <option value="pending">⏳ Pending</option>
+            <option value="cancelled">❌ Cancel</option>
+          </select>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:var(--sp-5)">
+        No reservations found.
+      </td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

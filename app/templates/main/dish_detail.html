@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.name }} — Ocean Dine{% endblock %}
+
+{% block content %}
+<section class="dish-detail-page section">
+  <div class="container">
+    <div class="breadcrumb" style="justify-content:flex-start;margin-bottom:var(--sp-4)">
+      <a href="{{ url_for('main.index') }}" style="color:var(--text-muted)">Home</a>
+      <span style="color:var(--text-muted)">/</span>
+      <a href="{{ url_for('main.menu') }}" style="color:var(--text-muted)">Menu</a>
+      <span style="color:var(--text-muted)">/</span>
+      <span>{{ item.name }}</span>
+    </div>
+
+    <div class="dish-detail-grid">
+      <!-- Image -->
+      <div class="fade-up">
+        <div class="dish-img-main">
+          <img src="{{ item.image_url or 'https://images.unsplash.com/photo-1559410545-0bdcd187e0a6?w=800&q=80' }}"
+               alt="{{ item.name }}">
+        </div>
+      </div>
+
+      <!-- Info -->
+      <div class="fade-up">
+        <div class="dish-card-cat" style="margin-bottom:var(--sp-1)">
+          {{ item.category.icon }} {{ item.category.name }}
+        </div>
+        <h1 class="dish-info-title">{{ item.name }}</h1>
+        <div class="dish-info-price">${{ "%.2f"|format(item.price) }}</div>
+
+        <div class="dish-meta">
+          <div class="dish-meta-item">⏱ {{ item.prep_time }} min</div>
+          <div class="dish-meta-item">🌟 Chef's Specialty</div>
+          {% if item.is_featured %}<div class="dish-meta-item">🏆 Featured</div>{% endif %}
+        </div>
+
+        <p style="color:var(--text-secondary);margin-bottom:var(--sp-3);line-height:1.8">
+          {{ item.description }}
+        </p>
+
+        {% if item.ingredients %}
+        <div style="margin-bottom:var(--sp-4)">
+          <div style="font-weight:600;margin-bottom:var(--sp-1);font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted)">
+            Ingredients
+          </div>
+          <div class="ingredients-list">
+            {% for ing in item.ingredients.split(',') %}
+            <span class="ingredient-tag">{{ ing.strip() }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Quantity -->
+        <div class="qty-selector">
+          <div style="font-weight:600;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-right:var(--sp-1)">Qty</div>
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <input type="number" id="qty-input" value="1" min="1" max="10"
+                 style="width:50px;text-align:center;border:1.5px solid var(--border);border-radius:var(--r-sm);background:var(--bg);color:var(--text-primary);font-size:1rem;padding:6px;">
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+
+        <button class="btn btn-primary btn-full add-to-cart" data-id="{{ item.id }}"
+                style="font-size:1rem;padding:16px;">
+          🛒 Add to Cart
+        </button>
+
+        <a href="{{ url_for('main.reserve') }}" class="btn btn-ocean btn-full" style="margin-top:var(--sp-1)">
+          📅 Reserve a Table
+        </a>
+      </div>
+    </div>
+
+    <!-- Related Items -->
+    {% if related %}
+    <div style="margin-top:var(--sp-8)">
+      <h3 style="font-family:var(--font-head);font-size:1.6rem;margin-bottom:var(--sp-4)">
+        You Might Also Like
+      </h3>
+      <div class="dishes-grid">
+        {% for r in related %}
+        <div class="dish-card fade-up">
+          <div class="dish-card-img">
+            <a href="{{ url_for('main.dish_detail', item_id=r.id) }}">
+              <img src="{{ r.image_url or 'https://images.unsplash.com/photo-1559410545-0bdcd187e0a6?w=400&q=75' }}"
+                   alt="{{ r.name }}" loading="lazy">
+            </a>
+          </div>
+          <div class="dish-card-body">
+            <div class="dish-card-name">{{ r.name }}</div>
+            <div class="dish-card-footer">
+              <span class="dish-price">${{ "%.2f"|format(r.price) }}</span>
+              <button class="btn btn-primary btn-sm add-to-cart" data-id="{{ r.id }}">+ Cart</button>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

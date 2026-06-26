@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}Checkout — Ocean Dine{% endblock %}
+
+{% block content %}
+<div class="cart-page">
+  <div class="container section-sm">
+    <h1 style="font-family:var(--font-head);font-size:2.2rem;margin-bottom:var(--sp-4)">Checkout</h1>
+
+    <div class="cart-layout">
+      <!-- Checkout Form -->
+      <div>
+        <form method="POST" action="{{ url_for('main.checkout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <!-- Order Type -->
+          <div style="background:var(--bg-card);border-radius:var(--r-lg);padding:var(--sp-4);margin-bottom:var(--sp-3);border:1px solid var(--border)">
+            <h3 style="font-family:var(--font-head);margin-bottom:var(--sp-3)">Order Type</h3>
+            <div class="order-type-group">
+              <label class="order-type-label checked" id="lbl-delivery">
+                <input type="radio" name="order_type" value="delivery" checked
+                       onchange="toggleOrderType('delivery')">
+                <span class="order-type-icon">🚗</span>
+                <span>Delivery</span>
+              </label>
+              <label class="order-type-label" id="lbl-pickup">
+                <input type="radio" name="order_type" value="pickup"
+                       onchange="toggleOrderType('pickup')">
+                <span class="order-type-icon">🏪</span>
+                <span>Pickup</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Contact -->
+          <div style="background:var(--bg-card);border-radius:var(--r-lg);padding:var(--sp-4);margin-bottom:var(--sp-3);border:1px solid var(--border)">
+            <h3 style="font-family:var(--font-head);margin-bottom:var(--sp-3)">Contact Details</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Full Name *</label>
+                <input type="text" name="name" class="form-control"
+                       value="{{ current_user.name if current_user.is_authenticated else '' }}"
+                       placeholder="John Smith" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone *</label>
+                <input type="tel" name="phone" class="form-control" placeholder="(555) 000-0000" required>
+              </div>
+            </div>
+          </div>
+
+          <!-- Delivery Address -->
+          <div id="delivery-section" style="background:var(--bg-card);border-radius:var(--r-lg);padding:var(--sp-4);margin-bottom:var(--sp-3);border:1px solid var(--border)">
+            <h3 style="font-family:var(--font-head);margin-bottom:var(--sp-3)">Delivery Address</h3>
+            <div class="form-group">
+              <label class="form-label">Address</label>
+              <textarea name="address" class="form-control" rows="2"
+                        placeholder="123 Ocean Blvd, Apt 4B, City, State, ZIP"></textarea>
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <div style="background:var(--bg-card);border-radius:var(--r-lg);padding:var(--sp-4);border:1px solid var(--border)">
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Special Instructions</label>
+              <textarea name="notes" class="form-control" rows="2"
+                        placeholder="Allergies, cooking preferences, etc."></textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full"
+                  style="margin-top:var(--sp-3);font-size:1rem;padding:16px;">
+            🎉 Place Order
+          </button>
+        </form>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="order-summary">
+        <h3 style="font-family:var(--font-head);font-size:1.3rem;margin-bottom:var(--sp-3)">Your Order</h3>
+        {% for item in cart %}
+        <div class="summary-row">
+          <span>{{ item.name }} ×{{ item.qty }}</span>
+          <span>${{ "%.2f"|format(item.price * item.qty) }}</span>
+        </div>
+        {% endfor %}
+        <div class="summary-row"><span>Delivery</span><span style="color:var(--success)">Free</span></div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span>${{ "%.2f"|format(total) }}</span>
+        </div>
+        <a href="{{ url_for('main.cart') }}" style="font-size:0.82rem;color:var(--text-muted);display:block;text-align:center;margin-top:var(--sp-2)">
+          ← Edit Cart
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleOrderType(type) {
+  const del = document.getElementById('delivery-section');
+  const lblD = document.getElementById('lbl-delivery');
+  const lblP = document.getElementById('lbl-pickup');
+  del.style.display = type === 'delivery' ? 'block' : 'none';
+  lblD.classList.toggle('checked', type === 'delivery');
+  lblP.classList.toggle('checked', type === 'pickup');
+}
+</script>
+{% endblock %}

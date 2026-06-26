@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="admin-sidebar">
+    <div style="padding:var(--sp-2) var(--sp-3);margin-bottom:var(--sp-2)">
+      <div style="font-size:0.75rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px">
+        Admin Panel
+      </div>
+      <div style="color:white;font-weight:600;font-size:0.95rem">Ocean Dine</div>
+    </div>
+
+    <div class="sidebar-section-label">Overview</div>
+    <a href="{{ url_for('admin.dashboard') }}" class="sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+      <span class="icon">📊</span> Dashboard
+    </a>
+
+    <div class="sidebar-section-label">Manage</div>
+    <a href="{{ url_for('admin.menu_list') }}" class="sidebar-link {% if 'menu' in request.endpoint %}active{% endif %}">
+      <span class="icon">🍽️</span> Menu Items
+    </a>
+    <a href="{{ url_for('admin.reservations') }}" class="sidebar-link {% if 'reservation' in request.endpoint %}active{% endif %}">
+      <span class="icon">📅</span> Reservations
+    </a>
+    <a href="{{ url_for('admin.orders') }}" class="sidebar-link {% if 'order' in request.endpoint %}active{% endif %}">
+      <span class="icon">📦</span> Orders
+    </a>
+
+    <div class="sidebar-section-label">Site</div>
+    <a href="{{ url_for('main.index') }}" class="sidebar-link" target="_blank">
+      <span class="icon">🌐</span> View Site
+    </a>
+    <a href="{{ url_for('auth.logout') }}" class="sidebar-link">
+      <span class="icon">🚪</span> Sign Out
+    </a>
+  </aside>
+
+  <!-- Content -->
+  <main class="admin-content">
+    {% block admin_content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

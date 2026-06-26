@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Your Cart — Ocean Dine{% endblock %}
+
+{% block content %}
+<div class="cart-page">
+  <div class="container section-sm">
+    <h1 style="font-family:var(--font-head);font-size:2.2rem;margin-bottom:var(--sp-4)">🛒 Your Cart</h1>
+
+    {% if cart %}
+    <div class="cart-layout">
+      <!-- Cart Items -->
+      <div class="cart-items" id="cart-list">
+        {% for item in cart %}
+        <div class="cart-item" data-cart-id="{{ item.id }}" data-price="{{ item.price }}">
+          <img src="{{ item.image or 'https://images.unsplash.com/photo-1559410545-0bdcd187e0a6?w=200&q=75' }}"
+               alt="{{ item.name }}" class="cart-item-img">
+          <div style="flex:1">
+            <div class="cart-item-name">{{ item.name }}</div>
+            <div class="cart-item-price">${{ "%.2f"|format(item.price) }} each</div>
+          </div>
+          <div class="qty-control">
+            <span style="font-size:0.85rem;color:var(--text-muted)">Qty:</span>
+            <span class="item-qty" style="font-weight:700;padding:0 var(--sp-1)">{{ item.qty }}</span>
+            <span class="item-subtotal" style="font-weight:700;color:var(--ocean);min-width:60px;text-align:right">
+              ${{ "%.2f"|format(item.price * item.qty) }}
+            </span>
+            <button class="qty-btn" style="margin-left:var(--sp-1);color:var(--danger)"
+                    onclick="removeFromCart({{ item.id }})">✕</button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Order Summary -->
+      <div class="order-summary">
+        <h3 style="font-family:var(--font-head);font-size:1.3rem;margin-bottom:var(--sp-3)">Order Summary</h3>
+
+        {% set subtotal = namespace(val=0) %}
+        {% for item in cart %}{% set subtotal.val = subtotal.val + item.price * item.qty %}{% endfor %}
+
+        <div class="summary-row"><span>Subtotal</span><span>${{ "%.2f"|format(subtotal.val) }}</span></div>
+        <div class="summary-row"><span>Delivery</span><span style="color:var(--success)">Free</span></div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span id="cart-total">${{ "%.2f"|format(subtotal.val) }}</span>
+        </div>
+
+        <a href="{{ url_for('main.checkout') }}" class="btn btn-primary btn-full" style="margin-top:var(--sp-3)">
+          Proceed to Checkout →
+        </a>
+        <a href="{{ url_for('main.menu') }}" class="btn btn-ocean btn-full" style="margin-top:var(--sp-1)">
+          ← Continue Shopping
+        </a>
+      </div>
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🛒</div>
+      <h3>Your cart is empty</h3>
+      <p>Looks like you haven't added anything yet.</p>
+      <a href="{{ url_for('main.menu') }}" class="btn btn-primary">Browse Menu</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

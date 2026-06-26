@@ -1,0 +1,57 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Menu Items — Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+  <div>
+    <div class="admin-title">Menu Items</div>
+    <div class="admin-sub">{{ items|length }} items across all categories</div>
+  </div>
+  <a href="{{ url_for('admin.menu_add') }}" class="btn btn-primary btn-sm">+ Add Item</a>
+</div>
+
+<div class="data-table">
+  <table>
+    <thead>
+      <tr>
+        <th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Featured</th><th>Status</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>
+          <img src="{{ item.image_url or 'https://images.unsplash.com/photo-1559410545-0bdcd187e0a6?w=80&q=60' }}"
+               style="width:52px;height:52px;object-fit:cover;border-radius:var(--r-sm)">
+        </td>
+        <td><strong>{{ item.name }}</strong></td>
+        <td>{{ item.category.icon }} {{ item.category.name }}</td>
+        <td><strong>${{ "%.2f"|format(item.price) }}</strong></td>
+        <td>{% if item.is_featured %}⭐{% else %}—{% endif %}</td>
+        <td>
+          <span class="badge {% if item.is_available %}badge-confirmed{% else %}badge-cancelled{% endif %}">
+            {{ 'Available' if item.is_available else 'Unavailable' }}
+          </span>
+        </td>
+        <td>
+          <div style="display:flex;gap:8px">
+            <a href="{{ url_for('admin.menu_edit', id=item.id) }}" class="btn btn-ocean btn-sm">Edit</a>
+            <form method="POST" action="{{ url_for('admin.menu_delete', id=item.id) }}"
+                  onsubmit="return confirm('Delete {{ item.name }}?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm" style="background:rgba(231,76,60,0.1);color:var(--danger)">
+                Delete
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:var(--sp-5)">
+        No menu items. <a href="{{ url_for('admin.menu_add') }}" style="color:var(--ocean)">Add one</a> or run <code>seed_menu.py</code>.
+      </td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

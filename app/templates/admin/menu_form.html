@@ -1,0 +1,118 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ 'Edit' if item else 'Add' }} Menu Item — Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+  <div>
+    <div class="admin-title">{{ 'Edit' if item else 'Add' }} Menu Item</div>
+    <div class="admin-sub"><a href="{{ url_for('admin.menu_list') }}" style="color:var(--ocean)">← Back to Menu</a></div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 360px;gap:var(--sp-4);align-items:start">
+  <div class="reserve-form-card">
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Item Name *</label>
+          <input type="text" name="name" class="form-control"
+                 value="{{ item.name if item else '' }}" required placeholder="e.g. Grilled Salmon">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <select name="category_id" class="form-control form-select" required>
+            {% for cat in categories %}
+            <option value="{{ cat.id }}" {{ 'selected' if item and item.category_id == cat.id }}>
+              {{ cat.icon }} {{ cat.name }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description *</label>
+        <textarea name="description" class="form-control" rows="3" required
+                  placeholder="Describe the dish...">{{ item.description if item else '' }}</textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Price ($) *</label>
+          <input type="number" name="price" class="form-control" step="0.01" min="0"
+                 value="{{ item.price if item else '' }}" required placeholder="24.99">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Prep Time (min)</label>
+          <input type="number" name="prep_time" class="form-control" min="1"
+                 value="{{ item.prep_time if item else 20 }}" placeholder="20">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Image URL</label>
+        <input type="url" name="image_url" class="form-control" id="img-url"
+               value="{{ item.image_url if item else '' }}"
+               placeholder="https://images.unsplash.com/..."
+               oninput="previewImage(this.value)">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Ingredients (comma-separated)</label>
+        <input type="text" name="ingredients" class="form-control"
+               value="{{ item.ingredients if item else '' }}"
+               placeholder="Salmon, Lemon, Dill, Garlic, Olive Oil">
+      </div>
+
+      <div style="display:flex;gap:var(--sp-3);margin-bottom:var(--sp-4)">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.9rem">
+          <input type="checkbox" name="is_featured" {{ 'checked' if item and item.is_featured }}>
+          ⭐ Mark as Featured
+        </label>
+        {% if item %}
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.9rem">
+          <input type="checkbox" name="is_available" {{ 'checked' if item.is_available }}>
+          ✅ Available
+        </label>
+        {% endif %}
+      </div>
+
+      <div style="display:flex;gap:var(--sp-2)">
+        <button type="submit" class="btn btn-primary">
+          {{ '💾 Save Changes' if item else '➕ Add Item' }}
+        </button>
+        <a href="{{ url_for('admin.menu_list') }}" class="btn btn-ocean">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Image Preview -->
+  <div>
+    <div style="background:var(--bg-card);border-radius:var(--r-lg);padding:var(--sp-3);border:1px solid var(--border)">
+      <div style="font-weight:600;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:var(--sp-2)">
+        Image Preview
+      </div>
+      <div style="border-radius:var(--r-md);overflow:hidden;aspect-ratio:4/3;background:var(--bg)">
+        <img id="img-preview"
+             src="{{ item.image_url if item else 'https://images.unsplash.com/photo-1559410545-0bdcd187e0a6?w=400&q=75' }}"
+             style="width:100%;height:100%;object-fit:cover"
+             onerror="this.src='https://images.unsplash.com/photo-1559410545-0bdcd187e0a6?w=400&q=75'">
+      </div>
+      <p style="font-size:0.78rem;color:var(--text-muted);margin-top:var(--sp-1);text-align:center">
+        Paste an Unsplash URL above to preview
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function previewImage(url) {
+  const img = document.getElementById('img-preview');
+  if (url) img.src = url;
+}
+</script>
+{% endblock %}

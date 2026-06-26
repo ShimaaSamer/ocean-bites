@@ -1,0 +1,98 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Admin Dashboard — Ocean Dine{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+  <div>
+    <div class="admin-title">Dashboard</div>
+    <div class="admin-sub">Welcome back, {{ current_user.name }} 👋</div>
+  </div>
+  <a href="{{ url_for('admin.menu_add') }}" class="btn btn-primary btn-sm">+ Add Menu Item</a>
+</div>
+
+<!-- Stats -->
+<div class="stats-cards">
+  <div class="stat-card fade-up">
+    <div class="stat-card-icon coral">🍽️</div>
+    <div>
+      <div class="stat-card-val">{{ stats.menu_items }}</div>
+      <div class="stat-card-lbl">Menu Items</div>
+    </div>
+  </div>
+  <div class="stat-card fade-up">
+    <div class="stat-card-icon ocean">📅</div>
+    <div>
+      <div class="stat-card-val">{{ stats.reservations }}</div>
+      <div class="stat-card-lbl">Pending Reservations</div>
+    </div>
+  </div>
+  <div class="stat-card fade-up">
+    <div class="stat-card-icon sea">📦</div>
+    <div>
+      <div class="stat-card-val">{{ stats.orders }}</div>
+      <div class="stat-card-lbl">Pending Orders</div>
+    </div>
+  </div>
+  <div class="stat-card fade-up">
+    <div class="stat-card-icon success">👥</div>
+    <div>
+      <div class="stat-card-val">{{ stats.users }}</div>
+      <div class="stat-card-lbl">Registered Users</div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Activity -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4)">
+
+  <!-- Recent Orders -->
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-2)">
+      <h3 style="font-family:var(--font-head);font-size:1.15rem">Recent Orders</h3>
+      <a href="{{ url_for('admin.orders') }}" style="font-size:0.82rem;color:var(--ocean)">View all →</a>
+    </div>
+    <div class="data-table">
+      <table>
+        <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for order in recent_orders %}
+          <tr>
+            <td><strong>#{{ '%04d'|format(order.id) }}</strong></td>
+            <td>{{ order.name }}</td>
+            <td>${{ "%.2f"|format(order.total) }}</td>
+            <td><span class="badge badge-{{ order.status }}">{{ order.status.title() }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" style="text-align:center;color:var(--text-muted)">No orders yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Recent Reservations -->
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-2)">
+      <h3 style="font-family:var(--font-head);font-size:1.15rem">Recent Reservations</h3>
+      <a href="{{ url_for('admin.reservations') }}" style="font-size:0.82rem;color:var(--ocean)">View all →</a>
+    </div>
+    <div class="data-table">
+      <table>
+        <thead><tr><th>Name</th><th>Date</th><th>Guests</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for res in recent_reservations %}
+          <tr>
+            <td><strong>{{ res.name }}</strong></td>
+            <td>{{ res.date.strftime('%b %d') }} {{ res.time.strftime('%I:%M%p') }}</td>
+            <td>{{ res.guests }}</td>
+            <td><span class="badge badge-{{ res.status }}">{{ res.status.title() }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" style="text-align:center;color:var(--text-muted)">No reservations yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
